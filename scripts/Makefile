@@ -30,8 +30,9 @@ RM_DIR_CMD = rmdir /S /Q
 VHDL_COMPILE_CMD = xvhdl $(XVHDL_OPTS) -f "$(FILELIST_VHDL)" > "$(SIM_DIR)/compile_vhdl.log" 2>&1
 SV_RTL_COMPILE_CMD = xvlog $(XVLOG_OPTS) -sv -f "$(FILELIST_SV)" > "$(SIM_DIR)/compile.log" 2>&1
 SV_TB_COMPILE_CMD = xvlog $(XVLOG_OPTS) -sv -f "$(FILELIST_TB)" >> "$(SIM_DIR)/compile.log" 2>&1
-CHECK_ENV_CMD = powershell -NoProfile -Command "$${tools=@('xvhdl','xvlog','xelab','xsim'); $$missing=$$tools | Where-Object { -not (Get-Command $$_ -ErrorAction SilentlyContinue) }; if ($$missing) { Write-Host ('Missing required tools in PATH: ' + ($$missing -join ', ')); exit 1 }}"
-TB_NAME := $(strip $(shell powershell -NoProfile -Command "(Get-Content '$(FILELIST_TB)' | Where-Object { $$_.Trim() -ne '' -and -not $$_.Trim().StartsWith('#') -and $$_.Trim() -match 'test_.*\.sv' } | Select-Object -First 1 | ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension($$_.Trim()) })"))
+CHECK_ENV_CMD = powershell -NoProfile -Command "$$tools=@('xvhdl','xvlog','xelab','xsim'); $$missing=$$tools | Where-Object { -not (Get-Command $$_ -ErrorAction SilentlyContinue) }; if ($$missing) { Write-Host ('Missing required tools in PATH: ' + ($$missing -join ', ')); exit 1 }"
+TB_FILE := $(shell powershell -NoProfile -Command "$$f = Get-Content '$(FILELIST_TB)' | Where-Object { $$_.Trim() -match 'test_.*\.sv' } | Select-Object -First 1; $$f")
+TB_NAME := $(basename $(notdir $(TB_FILE)))
 else
 $(error Unsupported shell/OS combination. Use a POSIX shell, or run on Windows with cmd/powershell.)
 endif
